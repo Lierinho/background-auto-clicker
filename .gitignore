@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Build (gerado por build.ps1)
+build/
+dist/
+assets/
+*.spec
+
+# Configurações locais do usuário
+settings.json
