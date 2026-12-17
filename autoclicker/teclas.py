@@ -48,15 +48,20 @@ class ErroEnvio(Exception):
 
 
 def _post(hwnd, msg, wparam, lparam):
-    if not user32.PostMessageW(hwnd, msg, wparam, lparam):
+    """Entrega a mensagem direto à janela, sem passar pela fila do jogo.
+
+    Com PostMessage a tecla passava pela fila e o jogo chamava TranslateMessage,
+    que converte a tecla em caractere usando o estado de teclas mortas do
+    Windows, compartilhado entre os programas. Isso "gastava" o acento que o
+    usuário estava digitando em outra janela (ex.: ' + a virava só "a").
+    SendNotifyMessage não espera o jogo responder e não passa pela tradução.
+    """
+    if not user32.SendNotifyMessageW(hwnd, msg, wparam, lparam):
         err = ctypes.get_last_error()
         if err == 5:
             raise ErroEnvio("Access denied: is the game running as administrator? "
                             "Run Auto Clicker as administrator too.")
-        if err == 1816:
-            raise ErroEnvio("The game's message queue is full: it stopped "
-                            "processing messages (frozen or suspended?).")
-        raise ErroEnvio(f"PostMessage failed, error {err}")
+        raise ErroEnvio(f"Sending the key failed, error {err}")
 
 
 def fingir_ativa(hwnd):
